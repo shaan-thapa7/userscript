@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+
+user_add(){
+	echo "#############"
+	echo "User creation"           #Creating user and password for the user function
+	echo "#############"
+	
+	echo "Name: "
+        read -r username        #Adding username to the new_user function
+
+	checkuser=$(cat /etc/passwd | grep $username | awk -F: '{print $1}')      #Check for the username in /etc/passwd
+
+
+	if [[ $username != $checkuser ]]; then        #Validate checkuser with the username entered.
+		
+		echo "Creating user"
+                sleep 2
+                echo "*"
+                sleep 2
+                echo "**"
+                sleep 2
+                echo "***"
+                sleep 1
+		useradd $username 
+		echo "User $username created"
+
+	elif [[ $username == $checkuser ]]; then      #Validate and echo user exist string to the user.
+		
+		echo "User exists."
+	else
+		echo "Invalid response."               #Echo invalid response for invalid options.
+		exit 1
+	fi
+
+}
+
+password_create() {
+	echo "#####################################"
+	echo "Create password for the user created."     #Create password if sucessful user creation.
+	echo "#####################################"
+	
+	echo "Enter username to create password for: "
+	read -r user_for_passwd
+	
+	validate_user_exist=$(cat /etc/passwd | grep $user_for_passwd | awk -F: '{print $1}')
+	validate="$(cat /etc/shadow | grep $user_for_passwd | awk -F: '{print $2}' | wc -m)"
+
+	if [[ $user_for_passwd == $validate_user_exist  ]]; then
+		if [[ $validate -gt 10 ]]; then
+			echo "User has a password set by the administrator."
+		elif [[ $validate -lt 10 ]]; then
+			passwd $user_for_passwd
+		else
+			echo "User doesn't exist"
+		fi
+	else
+		echo "User $user_for_passwd doesn't exist!"
+	fi
+}
+
+
+validate_user() {
+	echo "######################"
+	echo "Validate User creation"
+	echo "######################"
+
+	echo "Enter Username to validate: "
+	read -r valid_user
+	
+	valid_info=$(cat /etc/passwd | grep $valid_user | awk -F: '{print $1}')
+	user_info=$(cat /etc/passwd | grep $valid_user)
+
+	if [[ $valid_info == $valid_user ]]; then
+		echo "Checking user."
+		sleep 2
+		echo "*"
+		sleep 2 
+		echo "**"
+		sleep 1
+		echo "Userinfo= $user_info"
+	else
+		echo "Checking user."
+                sleep 2
+                echo "*"
+                sleep 2
+                echo "**"
+                sleep 1
+		echo "User $valid_user doesn't exist."
+	fi
+}
+
+exit_fun() {
+	echo "Thank you for using our service!"
+	exit 0
+}
+
+while true; do
+	
+	echo "Options: 
+	1) Create User. 
+	2) Create password for the user.
+	3) View User Info.
+	4) Exit."
+	read -r response
+
+	case $response in
+		1) user_add ;;
+		2) password_create ;;
+		3) validate_user ;;
+		4) exit_fun ;;
+
+	esac
+done
+
+
+
